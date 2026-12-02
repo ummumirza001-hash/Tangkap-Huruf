@@ -1,0 +1,555 @@
+<title>Tangkap Huruf Hijaiyah</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&family=Noto+Naskh+Arabic:wght@700&display=swap">
+<style>
+/* Layout: one full-screen sky stage; HUD floats on top; balloons rise (or stars fall) through it. Single deliberate daytime/night look, no theme switching. */
+:root {
+  --sky-top: #6ec3f5;
+  --sky-bot: #d6f0ff;
+  --night-top: #141a4d;
+  --night-bot: #3a3f94;
+  --grass: #7ccf6a;
+  --grass-dark: #55ad4a;
+  --ink: #2b2a5a;
+  --ink-soft: #5a5a8a;
+  --card: #fffdf6;
+  --pink: #ff6b8b;
+  --gold: #ffc23d;
+  --good: #23944c;
+  --bad: #d9473d;
+  --f-display: "Baloo 2", "Nunito", system-ui, sans-serif;
+  --f-body: "Nunito", system-ui, sans-serif;
+  --f-arab: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", serif;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+body {
+  background: var(--sky-bot);
+  color: var(--ink);
+  font-family: var(--f-body);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, .chip input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+.ar { font-family: var(--f-arab); direction: rtl; }
+
+#app { position: relative; height: 100%; overflow: hidden; }
+
+/* ---------- Scenery ---------- */
+.scene { position: absolute; inset: 0; background: linear-gradient(var(--sky-top), var(--sky-bot) 75%); overflow: hidden; transition: background .6s; }
+.night .scene { background: linear-gradient(var(--night-top), var(--night-bot) 80%); }
+.cloud { position: absolute; width: 140px; height: 44px; background: #fff; border-radius: 40px; opacity: .9; animation: drift 60s linear infinite; }
+.cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+.cloud::before { width: 64px; height: 64px; left: 22px; top: -30px; }
+.cloud::after { width: 48px; height: 48px; left: 70px; top: -20px; }
+.cloud.c1 { top: 14%; left: -10%; }
+.cloud.c2 { top: 32%; left: 40%; transform: scale(.7); animation-duration: 80s; animation-delay: -30s; }
+.cloud.c3 { top: 8%; left: 70%; transform: scale(.85); animation-duration: 70s; animation-delay: -50s; }
+@keyframes drift { from { translate: -20vw 0; } to { translate: 120vw 0; } }
+.night .cloud { opacity: .12; }
+.moon { position: absolute; top: 9%; right: 12%; width: 70px; height: 70px; border-radius: 50%; box-shadow: -16px 10px 0 0 #ffe9a8; opacity: 0; transition: opacity .6s; }
+.night .moon { opacity: 1; }
+.twinkle { position: absolute; inset: 0; opacity: 0; transition: opacity .6s;
+  background-image: radial-gradient(2px 2px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 30% 60%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 50% 15%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 70% 40%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 85% 70%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 20% 80%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 60% 85%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 92% 12%, #fff 50%, transparent 51%); }
+.night .twinkle { opacity: .8; }
+.hills { position: absolute; left: -5%; right: -5%; bottom: -40px; height: 130px; background: var(--grass); border-radius: 50% 50% 0 0 / 80px 80px 0 0; }
+.hills::before { content: ""; position: absolute; left: 45%; right: -10%; bottom: 40px; height: 120px; background: var(--grass-dark); border-radius: 50% 50% 0 0 / 70px 70px 0 0; z-index: -1; }
+.night .hills { background: #2c6b3a; }
+.night .hills::before { background: #23552f; }
+.mosque { position: absolute; right: 6%; bottom: 72px; width: 170px; color: #ffffff; opacity: .7; }
+.night .mosque { color: #ffe9a8; opacity: .35; }
+
+/* ---------- Start screen ---------- */
+.screen { position: absolute; inset: 0; z-index: 5; overflow-y: auto; display: grid; place-items: center;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px; }
+.panel { width: min(640px, 100%); background: var(--card); border-radius: 28px; padding: 28px clamp(18px, 4vw, 36px) 30px;
+  box-shadow: 0 10px 0 rgba(43, 42, 90, .12), 0 20px 50px rgba(43, 42, 90, .18); display: grid; gap: 20px; text-align: center; }
+.title { font-family: var(--f-display); font-weight: 800; font-size: clamp(2.2rem, 7vw, 3.4rem); line-height: 1; margin: 0; color: var(--ink); text-wrap: balance; }
+.title em { font-style: normal; color: var(--pink); }
+.title .ar { display: block; font-size: .5em; color: var(--ink-soft); margin-top: 8px; }
+.lead { margin: 0; font-size: 1.05rem; color: var(--ink-soft); font-weight: 700; text-wrap: balance; }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; padding: 0; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip > span { display: grid; gap: 2px; padding: 10px 16px; border-radius: 16px; background: #eef4ff; border: 3px solid transparent; font-weight: 800; color: var(--ink); min-width: 96px; transition: transform .12s; }
+.chip > span small { font-family: var(--f-arab); font-size: .95rem; font-weight: 700; color: var(--ink-soft); direction: rtl; }
+.chip input:checked + span { background: #fff0c2; border-color: var(--gold); transform: translateY(-2px); }
+.chip:hover > span { transform: translateY(-2px); }
+.btn { border: 0; border-radius: 999px; padding: 14px 34px; font-family: var(--f-display); font-weight: 800; font-size: 1.35rem; background: var(--pink); color: #fff; box-shadow: 0 6px 0 #c94566; transition: transform .1s, box-shadow .1s; }
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c94566; }
+.btn.alt { background: #ffffff; color: var(--ink); box-shadow: 0 6px 0 #c9c9e0; border: 2px solid #e2e2f0; }
+.btn.alt:active { box-shadow: 0 2px 0 #c9c9e0; }
+.foot { font-size: .85rem; color: var(--ink-soft); margin: 0; }
+.note { font-size: .82rem; color: var(--ink-soft); margin: 0; }
+
+/* ---------- HUD ---------- */
+.hud { position: absolute; top: 0; left: 0; right: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px)); padding-bottom: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; }
+.hud > * { pointer-events: auto; }
+.icon-btn { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--card); display: grid; place-items: center; box-shadow: 0 4px 0 rgba(43, 42, 90, .18); flex: none; }
+.icon-btn svg { width: 26px; height: 26px; }
+.target { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 22px; padding: 6px 10px 6px 16px; box-shadow: 0 5px 0 rgba(43, 42, 90, .16); min-width: 0; }
+.t-text { display: grid; text-align: left; line-height: 1.1; }
+.t-label { font-size: .78rem; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; }
+.t-name { font-family: var(--f-display); font-weight: 800; font-size: 1.4rem; }
+.t-glyph { font-family: var(--f-arab); font-size: 2.6rem; line-height: 1.25; width: 64px; height: 64px; display: grid; place-items: center; background: #fff0c2; border-radius: 16px; color: var(--ink); }
+.say { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--pink); color: #fff; display: grid; place-items: center; flex: none; }
+.say svg { width: 22px; height: 22px; }
+.progress { display: grid; justify-items: center; gap: 4px; background: var(--card); border-radius: 18px; padding: 8px 12px; box-shadow: 0 5px 0 rgba(43, 42, 90, .16); }
+.dots { display: flex; gap: 4px; }
+.dots svg { width: 22px; height: 22px; }
+.dots .on path { fill: var(--gold); stroke: #e0a100; }
+.dots path { fill: #e6e6f2; stroke: #cfcfe2; stroke-width: 1.5; transition: fill .2s; }
+.round-lbl { font-size: .75rem; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+.hud-right { display: flex; gap: 8px; align-items: center; }
+@media (max-width: 560px) {
+  .hud { flex-wrap: wrap; }
+  .target { order: 3; width: 100%; justify-content: space-between; }
+  .t-glyph { width: 54px; height: 54px; font-size: 2.2rem; }
+  .icon-btn { width: 46px; height: 46px; }
+}
+
+/* ---------- Items (balloons / stars) ---------- */
+#stage { position: absolute; inset: 0; z-index: 2; overflow: hidden; touch-action: manipulation; }
+.item { position: absolute; left: 0; top: 0; border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; will-change: transform; }
+.shape { position: relative; display: grid; place-items: center; width: var(--w); }
+.glyph { font-family: var(--f-arab); font-weight: 700; color: var(--ink); line-height: 1.3; pointer-events: none; }
+.balloon .shape { height: calc(var(--w) * 1.18); border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%;
+  background: radial-gradient(circle at 30% 26%, rgba(255, 255, 255, .8) 0 7%, transparent 8%), var(--c);
+  box-shadow: inset -10px -12px 0 rgba(0, 0, 0, .1), 0 6px 14px rgba(43, 42, 90, .15); }
+.balloon .shape::after { content: ""; position: absolute; bottom: -9px; left: 50%; translate: -50% 0; border: 8px solid transparent; border-bottom-color: var(--c); rotate: 180deg; border-top: 0; }
+.balloon .glyph { font-size: calc(var(--w) * .5); margin-top: -6%; }
+.string { width: 2px; height: 46px; background: linear-gradient(rgba(43, 42, 90, .45), rgba(43, 42, 90, 0)); margin-top: 8px; }
+.star .shape { height: var(--w); filter: drop-shadow(0 0 10px rgba(255, 220, 120, .8)); }
+.star .shape::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 55%, #fff6cf, var(--c) 70%);
+  clip-path: polygon(50% 0%, 61.5% 35%, 98% 35.5%, 68.5% 57.5%, 79.5% 92%, 50% 71%, 20.5% 92%, 31.5% 57.5%, 2% 35.5%, 38.5% 35%); }
+.star .glyph { position: relative; font-size: calc(var(--w) * .34); margin-top: 10%; }
+.star::before { content: ""; position: absolute; bottom: 70%; left: 50%; width: 6px; height: 70px; translate: -50% 0; border-radius: 3px; background: linear-gradient(rgba(255, 236, 170, 0), rgba(255, 236, 170, .55)); }
+.item.pop .shape { animation: pop .3s ease-out forwards; }
+.item.pop .string, .item.pop::before { opacity: 0; }
+@keyframes pop { 40% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(.2); opacity: 0; } }
+.item.shake .shape { animation: shake .45s; }
+@keyframes shake { 20% { transform: translateX(-9px) rotate(-6deg); } 40% { transform: translateX(8px) rotate(5deg); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); } }
+.spark { position: absolute; width: 12px; height: 12px; border-radius: 50%; pointer-events: none; z-index: 3; animation: spark .6s ease-out forwards; }
+@keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+
+/* ---------- Toast & overlays ---------- */
+.toast { position: absolute; z-index: 6; left: 50%; top: calc(120px + env(safe-area-inset-top, 0px)); translate: -50% 0; max-width: calc(100% - 32px);
+  padding: 10px 20px; border-radius: 999px; font-family: var(--f-display); font-weight: 800; font-size: 1.15rem; background: var(--card); box-shadow: 0 4px 0 rgba(43, 42, 90, .16);
+  opacity: 0; transition: opacity .2s, transform .2s; transform: translateY(-8px); pointer-events: none; text-align: center; }
+.toast.show { opacity: 1; transform: none; }
+.toast.good { color: var(--good); }
+.toast.bad { color: var(--bad); }
+@media (max-width: 560px) { .toast { top: calc(170px + env(safe-area-inset-top, 0px)); font-size: 1rem; } }
+.overlay { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: rgba(20, 26, 77, .35);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.bubble { background: var(--card); border-radius: 30px; padding: 26px 30px; text-align: center; display: grid; gap: 12px; justify-items: center; width: min(420px, 100%);
+  box-shadow: 0 10px 0 rgba(43, 42, 90, .15); animation: bounceIn .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes bounceIn { from { transform: scale(.6); opacity: 0; } }
+.bubble h2 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: clamp(1.6rem, 6vw, 2.2rem); line-height: 1.1; text-wrap: balance; }
+.bubble p { margin: 0; font-weight: 700; color: var(--ink-soft); }
+.big-glyph { font-family: var(--f-arab); font-size: 5.5rem; line-height: 1.3; width: 140px; height: 140px; display: grid; place-items: center; background: #fff0c2; border-radius: 32px; }
+.big-name { font-family: var(--f-display); font-weight: 800; font-size: 1.8rem; line-height: 1; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.learned { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.learned span { display: grid; justify-items: center; padding: 6px 12px; background: #eef4ff; border-radius: 14px; font-weight: 800; font-size: .85rem; }
+.learned b { font-family: var(--f-arab); font-size: 1.8rem; line-height: 1.3; }
+.score { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud { animation: none; }
+  .bubble { animation: none; }
+}
+</style>
+
+<div id="app">
+  <div class="scene" aria-hidden="true">
+    <div class="twinkle"></div>
+    <div class="moon"></div>
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+    <svg class="mosque" viewBox="0 0 200 120"><g fill="currentColor">
+      <rect x="18" y="34" width="12" height="86"/><path d="M15 36 L24 10 L33 36Z"/>
+      <rect x="170" y="34" width="12" height="86"/><path d="M167 36 L176 10 L185 36Z"/>
+      <rect x="44" y="72" width="112" height="48"/><path d="M58 74 Q100 0 142 74Z"/>
+      <rect x="98.5" y="14" width="3" height="16"/><circle cx="100" cy="11" r="4"/>
+    </g></svg>
+    <div class="hills"></div>
+  </div>
+
+  <div id="stage" aria-label="Area permainan"></div>
+
+  <!-- HUD -->
+  <header class="hud" id="hud" hidden>
+    <button class="icon-btn" id="btnPause" aria-label="Jeda permainan">
+      <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>
+    </button>
+    <div class="target" aria-live="polite">
+      <div class="t-text"><span class="t-label">Tangkap huruf</span><span class="t-name" id="tName">Ba</span></div>
+      <div class="t-glyph" id="tGlyph" lang="ar">ب</div>
+      <button class="say" id="btnSay" aria-label="Dengarkan huruf lagi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      </button>
+    </div>
+    <div class="hud-right">
+      <div class="progress"><div class="dots" id="dots"></div><div class="round-lbl" id="roundLbl">Huruf 1 dari 5</div></div>
+      <button class="icon-btn" id="btnMute" aria-label="Matikan suara" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><g id="muteOn"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g id="muteOff" style="display:none"><path d="M16 9l6 6M22 9l-6 6"/></g></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Start -->
+  <section class="screen" id="startScreen">
+    <div class="panel">
+      <h1 class="title">Tangkap <em>Huruf</em><span class="ar" lang="ar">التقط الحروف</span></h1>
+      <p class="lead">Dengarkan huruf yang disebut, lalu sentuh balon atau bintang yang berisi huruf itu.</p>
+
+      <fieldset>
+        <legend>Pilih permainan</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="mode" id="mode-balon" value="balon" checked><span>Balon Terbang</span></label>
+          <label class="chip"><input type="radio" name="mode" id="mode-bintang" value="bintang"><span>Bintang Jatuh</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pilih huruf</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="group" id="g-g1" value="g1" checked><span>Alif – Kha<small>ا ب ت ث ج ح خ</small></span></label>
+          <label class="chip"><input type="radio" name="group" id="g-g2" value="g2"><span>Dal – Dhad<small>د ذ ر ز س ش ص ض</small></span></label>
+          <label class="chip"><input type="radio" name="group" id="g-g3" value="g3"><span>Tha – Qaf<small>ط ظ ع غ ف ق</small></span></label>
+          <label class="chip"><input type="radio" name="group" id="g-g4" value="g4"><span>Kaf – Ya<small>ك ل م ن و ه ء ي</small></span></label>
+          <label class="chip"><input type="radio" name="group" id="g-mirip" value="mirip"><span>Huruf Mirip<small>ب ت ث · ج ح خ</small></span></label>
+          <label class="chip"><input type="radio" name="group" id="g-all" value="all"><span>Semua Huruf<small>٢٩ حرفًا</small></span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Kecepatan</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="speed" id="sp-pelan" value="pelan" checked><span>Pelan</span></label>
+          <label class="chip"><input type="radio" name="speed" id="sp-sedang" value="sedang"><span>Sedang</span></label>
+          <label class="chip"><input type="radio" name="speed" id="sp-cepat" value="cepat"><span>Cepat</span></label>
+        </div>
+      </fieldset>
+
+      <div><button class="btn" id="btnStart">Mulai Main</button></div>
+      <p class="note">Setiap putaran ada 5 huruf. Tangkap 5 kali untuk setiap huruf.</p>
+      <p class="foot">Bagian dari game Mengenal Huruf Hijaiyah</p>
+    </div>
+  </section>
+
+  <!-- Round intro -->
+  <div class="overlay" id="intro" hidden>
+    <div class="bubble">
+      <p id="introLbl">Huruf 1 dari 5</p>
+      <h2>Ayo tangkap huruf</h2>
+      <div class="big-glyph" id="introGlyph" lang="ar">ب</div>
+      <div class="big-name" id="introName">Ba</div>
+    </div>
+  </div>
+
+  <!-- Round done -->
+  <div class="overlay" id="banner" hidden>
+    <div class="bubble">
+      <h2>Masya Allah, hebat!</h2>
+      <div class="big-glyph" id="bannerGlyph" lang="ar">ب</div>
+      <p id="bannerTxt">Kamu sudah kenal huruf Ba.</p>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div class="overlay" id="pauseOv" hidden>
+    <div class="bubble">
+      <h2>Istirahat dulu</h2>
+      <p>Permainan dijeda.</p>
+      <div class="row">
+        <button class="btn" id="btnResume">Lanjut</button>
+        <button class="btn alt" id="btnMenu">Ke Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- End -->
+  <section class="screen" id="endScreen" hidden>
+    <div class="panel">
+      <h1 class="title">Masya Allah,<br><em>kamu hebat!</em></h1>
+      <p class="score" id="endScore">Kamu menangkap 25 huruf.</p>
+      <p class="lead" id="endWrong"></p>
+      <div>
+        <p class="note" style="margin-bottom:8px">Huruf yang sudah kamu tangkap:</p>
+        <div class="learned" id="learned"></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="btnAgain">Main Lagi</button>
+        <button class="btn alt" id="btnBack">Ganti Pilihan</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const LETTERS = [
+    ['ا','Alif','ألف'],['ب','Ba','باء'],['ت','Ta','تاء'],['ث','Tsa','ثاء'],['ج','Jim','جيم'],['ح','Ḥa','حاء'],['خ','Kha','خاء'],
+    ['د','Dal','دال'],['ذ','Dzal','ذال'],['ر','Ra','راء'],['ز','Zai','زاي'],['س','Sin','سين'],['ش','Syin','شين'],['ص','Shad','صاد'],['ض','Dhad','ضاد'],
+    ['ط','Tha','طاء'],['ظ','Zha','ظاء'],['ع','‘Ain','عين'],['غ','Ghain','غين'],['ف','Fa','فاء'],['ق','Qaf','قاف'],
+    ['ك','Kaf','كاف'],['ل','Lam','لام'],['م','Mim','ميم'],['ن','Nun','نون'],['و','Wau','واو'],['ه','Ha','هاء'],['ء','Hamzah','همزة'],['ي','Ya','ياء']
+  ].map(([g, n, a]) => ({ g, n, a }));
+  const BY = Object.fromEntries(LETTERS.map(l => [l.g, l]));
+  const FAMILIES = ['ب ت ث','ج ح خ','د ذ','ر ز','س ش','ص ض','ط ظ','ع غ','ف ق'].map(s => s.split(' '));
+  const GROUPS = {
+    g1: 'ا ب ت ث ج ح خ', g2: 'د ذ ر ز س ش ص ض', g3: 'ط ظ ع غ ف ق', g4: 'ك ل م ن و ه ء ي',
+    mirip: FAMILIES.flat().join(' '), all: LETTERS.map(l => l.g).join(' ')
+  };
+  const NEED = 5, ROUNDS = 5;
+  const SPEED = { pelan: 55, sedang: 85, cepat: 125 };
+  const GAP = { pelan: 1.6, sedang: 1.15, cepat: 0.85 };
+  const BALLOON_COLORS = ['#ff8fab', '#ffd166', '#74c0fc', '#8ce99a', '#c0a6ff', '#ffa94d'];
+  const STAR_COLORS = ['#ffd43b', '#ffc23d', '#ffe066', '#fcc419'];
+  const PRAISE = ['Masya Allah!', 'Hebat!', 'Benar!', 'Pintar!', 'Barakallah!'];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const $ = id => document.getElementById(id);
+  const app = $('app'), stage = $('stage'), hud = $('hud');
+
+  const S = { mode: 'balon', group: 'g1', speed: 'pelan', rounds: [], ri: 0, caught: 0, wrong: 0, total: 0,
+    items: [], running: false, paused: false, between: true, lastT: 0, spawnT: 0, sinceTarget: 0, recent: [], muted: false, W: 0, H: 0, raf: 0, timers: [] };
+
+  /* ---------- helpers ---------- */
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const later = (fn, ms) => { const t = setTimeout(fn, ms); S.timers.push(t); return t; };
+  const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
+  const measure = () => { S.W = stage.clientWidth; S.H = stage.clientHeight; };
+  const itemSize = () => Math.round(Math.max(78, Math.min(118, S.W * 0.13)));
+
+  /* ---------- sound ---------- */
+  let ac;
+  function actx() {
+    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); }
+    if (ac && ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tone(f, dur, type = 'sine', vol = .2, when = 0, slide) {
+    const a = actx(); if (!a || S.muted) return;
+    const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .03);
+  }
+  const sfx = {
+    pop: () => tone(900, .12, 'triangle', .25, 0, 180),
+    good: () => { tone(660, .15, 'sine', .16, .06); tone(880, .22, 'sine', .16, .16); },
+    bad: () => tone(240, .3, 'sine', .14, 0, 170),
+    win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, 'triangle', .16, i * .12))
+  };
+
+  let voices = [];
+  const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch (e) {} };
+  if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  function say(L) {
+    if (S.muted || !('speechSynthesis' in window)) return;
+    try {
+      speechSynthesis.cancel();
+      const ar = voices.find(v => /^ar/i.test(v.lang));
+      const id = voices.find(v => /^id/i.test(v.lang));
+      const u = new SpeechSynthesisUtterance(ar ? L.a : 'Huruf ' + L.n.replace('‘', ''));
+      if (ar) { u.voice = ar; u.lang = ar.lang; } else if (id) { u.voice = id; u.lang = id.lang; } else { u.lang = 'id-ID'; }
+      u.rate = .75; u.pitch = 1.1;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  /* ---------- UI bits ---------- */
+  const STAR_PATH = 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z';
+  function drawDots() {
+    $('dots').innerHTML = Array.from({ length: NEED }, (_, i) =>
+      `<svg viewBox="0 0 24 24" class="${i < S.caught ? 'on' : ''}"><path d="${STAR_PATH}" stroke-linejoin="round"/></svg>`).join('');
+    $('roundLbl').textContent = `Huruf ${S.ri + 1} dari ${ROUNDS}`;
+  }
+  let toastT;
+  function toast(msg, kind) {
+    const t = $('toast'); t.textContent = msg; t.className = 'toast show ' + kind;
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 1500);
+  }
+  function burst(it) {
+    if (reduce) return;
+    const r = it.el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + it.w * .55;
+    for (let i = 0; i < 10; i++) {
+      const s = document.createElement('span'); s.className = 'spark';
+      const ang = (Math.PI * 2 * i) / 10, d = 50 + Math.random() * 30;
+      s.style.left = cx - 6 + 'px'; s.style.top = cy - 6 + 'px';
+      s.style.background = pick(['#ffc23d', '#ff6b8b', '#74c0fc', '#8ce99a', '#fff']);
+      s.style.setProperty('--dx', Math.cos(ang) * d + 'px'); s.style.setProperty('--dy', Math.sin(ang) * d + 'px');
+      stage.appendChild(s); setTimeout(() => s.remove(), 650);
+    }
+  }
+
+  /* ---------- game flow ---------- */
+  function readSettings() {
+    S.mode = document.querySelector('input[name=mode]:checked').value;
+    S.group = document.querySelector('input[name=group]:checked').value;
+    S.speed = document.querySelector('input[name=speed]:checked').value;
+  }
+  function pickDistractor(target) {
+    const pool = GROUPS[S.group].split(' ').filter(g => g !== target.g);
+    if (S.group === 'mirip' || Math.random() < .35) {
+      const fam = FAMILIES.find(f => f.includes(target.g));
+      if (fam && Math.random() < .7) { const sib = fam.filter(g => g !== target.g); if (sib.length) return BY[pick(sib)]; }
+    }
+    return BY[pick(pool)];
+  }
+  function startGame() {
+    readSettings(); actx();
+    app.classList.toggle('night', S.mode === 'bintang');
+    S.rounds = shuffle(GROUPS[S.group].split(' ')).slice(0, ROUNDS).map(g => BY[g]);
+    S.ri = 0; S.total = 0; S.wrong = 0; S.paused = false;
+    $('startScreen').hidden = true; $('endScreen').hidden = true; hud.hidden = false;
+    measure(); S.running = true; S.lastT = 0;
+    if (!S.raf) S.raf = requestAnimationFrame(frame);
+    startRound();
+  }
+  function clearItems() { S.items.forEach(it => it.el.remove()); S.items = []; }
+  function startRound() {
+    clearItems(); S.caught = 0; S.sinceTarget = 0; S.recent = [];
+    const T = S.rounds[S.ri];
+    $('tGlyph').textContent = T.g; $('tName').textContent = T.n;
+    $('introGlyph').textContent = T.g; $('introName').textContent = T.n;
+    $('introLbl').textContent = `Huruf ${S.ri + 1} dari ${ROUNDS}`;
+    drawDots();
+    S.between = true; $('intro').hidden = false;
+    later(() => say(T), 250);
+    later(endIntro, 2200);
+  }
+  function endIntro() {
+    if ($('intro').hidden) return;
+    $('intro').hidden = true; S.between = false; S.spawnT = .3;
+  }
+  function roundDone() {
+    S.between = true; sfx.win();
+    const T = S.rounds[S.ri];
+    $('bannerGlyph').textContent = T.g; $('bannerTxt').textContent = `Kamu sudah kenal huruf ${T.n}.`;
+    later(() => { $('banner').hidden = false; }, 350);
+    later(() => {
+      $('banner').hidden = true; S.ri++;
+      if (S.ri >= ROUNDS) endGame(); else startRound();
+    }, 2400);
+  }
+  function endGame() {
+    S.running = false; clearItems(); hud.hidden = true;
+    $('endScore').textContent = `Kamu menangkap ${S.total} huruf dengan benar.`;
+    $('endWrong').textContent = S.wrong === 0 ? 'Tidak ada yang salah. Luar biasa!' : `Salah tangkap ${S.wrong} kali. Tidak apa-apa, terus berlatih ya!`;
+    $('learned').innerHTML = S.rounds.map(L => `<span><b lang="ar">${L.g}</b>${L.n}</span>`).join('');
+    $('endScreen').hidden = false; sfx.win();
+  }
+  function toMenu() {
+    clearTimers(); S.running = false; S.paused = false; clearItems();
+    ['intro', 'banner', 'pauseOv'].forEach(id => $(id).hidden = true);
+    hud.hidden = true; $('endScreen').hidden = true; $('startScreen').hidden = false;
+    app.classList.remove('night');
+    try { speechSynthesis.cancel(); } catch (e) {}
+  }
+  function setPaused(p) {
+    if (!S.running) return;
+    S.paused = p; $('pauseOv').hidden = !p;
+    if (p) { try { speechSynthesis.cancel(); } catch (e) {} }
+  }
+
+  /* ---------- items ---------- */
+  function spawn() {
+    const T = S.rounds[S.ri];
+    const isT = Math.random() < .4 || S.sinceTarget >= 2;
+    const L = isT ? T : pickDistractor(T);
+    S.sinceTarget = isT ? 0 : S.sinceTarget + 1;
+    const w = itemSize(), balloon = S.mode === 'balon';
+    const h = balloon ? w * 1.18 + 62 : w;
+    const lanes = Math.max(1, Math.floor((S.W - 24) / (w * 1.15)));
+    let lane = 0;
+    for (let k = 0; k < 8; k++) { lane = Math.floor(Math.random() * lanes); if (!S.recent.includes(lane)) break; }
+    S.recent = [lane, ...S.recent].slice(0, Math.max(0, Math.min(2, lanes - 1)));
+    const laneW = (S.W - 24) / lanes;
+    const x = 12 + lane * laneW + (laneW - w) / 2 + (Math.random() - .5) * Math.max(0, laneW - w - 16);
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'item ' + (balloon ? 'balloon' : 'star');
+    el.setAttribute('aria-label', 'Huruf ' + L.n);
+    el.style.setProperty('--w', w + 'px');
+    el.style.setProperty('--c', pick(balloon ? BALLOON_COLORS : STAR_COLORS));
+    el.innerHTML = `<span class="shape"><span class="glyph" lang="ar">${L.g}</span></span>` + (balloon ? '<span class="string"></span>' : '');
+    const it = { el, L, x, w, h, y: balloon ? S.H + 10 : -h - 10, k: .85 + Math.random() * .3, ph: Math.random() * 6, sw: .8 + Math.random() * .8, dead: false };
+    el.addEventListener('pointerdown', e => { e.preventDefault(); hit(it); });
+    el.addEventListener('click', e => { if (e.detail === 0) hit(it); });
+    place(it); stage.appendChild(el); S.items.push(it);
+  }
+  function place(it) {
+    const sway = Math.sin(it.ph);
+    it.el.style.transform = `translate(${it.x + sway * 10}px, ${it.y}px) rotate(${sway * 4}deg)`;
+  }
+  function hit(it) {
+    if (it.dead || S.paused || S.between || !S.running) return;
+    const T = S.rounds[S.ri];
+    if (it.L.g === T.g) {
+      it.dead = true; it.el.classList.add('pop'); burst(it); sfx.pop(); sfx.good();
+      S.items = S.items.filter(x => x !== it); setTimeout(() => it.el.remove(), 350);
+      S.caught++; S.total++; drawDots(); toast(pick(PRAISE), 'good');
+      if (S.caught >= NEED) roundDone();
+    } else {
+      S.wrong++; it.el.classList.remove('shake'); void it.el.offsetWidth; it.el.classList.add('shake');
+      sfx.bad(); toast(`Itu huruf ${it.L.n}. Cari huruf ${T.n} ya!`, 'bad');
+    }
+  }
+  function frame(t) {
+    if (!S.running) { S.raf = 0; return; }
+    const dt = Math.min(.05, (t - (S.lastT || t)) / 1000); S.lastT = t;
+    if (!S.paused) {
+      const balloon = S.mode === 'balon';
+      if (!S.between) {
+        S.spawnT -= dt;
+        const max = Math.max(3, Math.min(7, Math.floor(S.W / (itemSize() * 1.3))));
+        if (S.spawnT <= 0 && S.items.length < max) { spawn(); S.spawnT = GAP[S.speed] * (.85 + Math.random() * .3); }
+      }
+      const v = SPEED[S.speed] * Math.max(.8, S.H / 640) * (reduce ? .8 : 1);
+      for (const it of S.items.slice()) {
+        it.y += (balloon ? -1 : 1) * v * it.k * dt;
+        it.ph += dt * it.sw;
+        place(it);
+        if (balloon ? it.y < -it.h - 20 : it.y > S.H + 20) { it.el.remove(); S.items = S.items.filter(x => x !== it); }
+      }
+    }
+    S.raf = requestAnimationFrame(frame);
+  }
+
+  /* ---------- wiring ---------- */
+  $('btnStart').addEventListener('click', startGame);
+  $('btnAgain').addEventListener('click', startGame);
+  $('btnBack').addEventListener('click', toMenu);
+  $('btnMenu').addEventListener('click', toMenu);
+  $('btnPause').addEventListener('click', () => setPaused(true));
+  $('btnResume').addEventListener('click', () => setPaused(false));
+  $('btnSay').addEventListener('click', () => S.rounds[S.ri] && say(S.rounds[S.ri]));
+  $('intro').addEventListener('click', endIntro);
+  $('btnMute').addEventListener('click', () => {
+    S.muted = !S.muted;
+    $('btnMute').setAttribute('aria-pressed', S.muted);
+    $('btnMute').setAttribute('aria-label', S.muted ? 'Nyalakan suara' : 'Matikan suara');
+    $('muteOn').style.display = S.muted ? 'none' : ''; $('muteOff').style.display = S.muted ? '' : 'none';
+    if (S.muted) { try { speechSynthesis.cancel(); } catch (e) {} }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && S.running && !S.paused) setPaused(true); });
+  addEventListener('resize', measure);
+  measure();
+})();
+</script>
