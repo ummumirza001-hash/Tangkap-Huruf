@@ -307,12 +307,13 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
 
 <script>
 (() => {
+  // [huruf, nama, nama Arab, file rekaman di folder audio/]
   const LETTERS = [
-    ['ا','Alif','ألف'],['ب','Ba','باء'],['ت','Ta','تاء'],['ث','Tsa','ثاء'],['ج','Jim','جيم'],['ح','Ḥa','حاء'],['خ','Kha','خاء'],
-    ['د','Dal','دال'],['ذ','Dzal','ذال'],['ر','Ra','راء'],['ز','Zai','زاي'],['س','Sin','سين'],['ش','Syin','شين'],['ص','Shad','صاد'],['ض','Dhad','ضاد'],
-    ['ط','Tha','طاء'],['ظ','Zha','ظاء'],['ع','‘Ain','عين'],['غ','Ghain','غين'],['ف','Fa','فاء'],['ق','Qaf','قاف'],
-    ['ك','Kaf','كاف'],['ل','Lam','لام'],['م','Mim','ميم'],['ن','Nun','نون'],['و','Wau','واو'],['ه','Ha','هاء'],['ء','Hamzah','همزة'],['ي','Ya','ياء']
-  ].map(([g, n, a]) => ({ g, n, a }));
+    ['ا','Alif','ألف','alif'],['ب','Ba','باء','ba'],['ت','Ta','تاء','ta'],['ث','Tsa','ثاء','tsa'],['ج','Jim','جيم','jim'],['ح','Ḥa','حاء','hha'],['خ','Kha','خاء','kha'],
+    ['د','Dal','دال','dal'],['ذ','Dzal','ذال','dzal'],['ر','Ra','راء','ra'],['ز','Zai','زاي','zai'],['س','Sin','سين','sin'],['ش','Syin','شين','syin'],['ص','Shad','صاد','shad'],['ض','Dhad','ضاد','dhad'],
+    ['ط','Tha','طاء','tha'],['ظ','Zha','ظاء','zha'],['ع','‘Ain','عين','ain'],['غ','Ghain','غين','ghain'],['ف','Fa','فاء','fa'],['ق','Qaf','قاف','qaf'],
+    ['ك','Kaf','كاف','kaf'],['ل','Lam','لام','lam'],['م','Mim','ميم','mim'],['ن','Nun','نون','nun'],['و','Wau','واو','wau'],['ه','Ha','هاء','ha'],['ء','Hamzah','همزة','hamzah'],['ي','Ya','ياء','ya']
+  ].map(([g, n, a, f]) => ({ g, n, a, f }));
   const BY = Object.fromEntries(LETTERS.map(l => [l.g, l]));
   const FAMILIES = ['ب ت ث','ج ح خ','د ذ','ر ز','س ش','ص ض','ط ظ','ع غ','ف ق'].map(s => s.split(' '));
   const GROUPS = {
@@ -366,7 +367,18 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
   let voices = [];
   const loadVoices = () => { try { voices = speechSynthesis.getVoices(); } catch (e) {} };
   if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+  // Rekaman suara guru (audio/<nama>.mp3); suara bawaan perangkat hanya cadangan.
+  const clips = {}; let curClip = null;
+  function stopVoice() { if (curClip) { curClip.pause(); curClip = null; } try { speechSynthesis.cancel(); } catch (e) {} }
   function say(L) {
+    if (S.muted) return;
+    stopVoice();
+    const a = clips[L.f] || (clips[L.f] = new Audio('audio/' + L.f + '.mp3'));
+    a.currentTime = 0; curClip = a;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => { if (curClip === a) tts(L); });
+  }
+  function tts(L) {
     if (S.muted || !('speechSynthesis' in window)) return;
     try {
       speechSynthesis.cancel();
@@ -467,12 +479,12 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
     ['intro', 'banner', 'pauseOv'].forEach(id => $(id).hidden = true);
     hud.hidden = true; $('endScreen').hidden = true; $('startScreen').hidden = false;
     app.classList.remove('night');
-    try { speechSynthesis.cancel(); } catch (e) {}
+    stopVoice();
   }
   function setPaused(p) {
     if (!S.running) return;
     S.paused = p; $('pauseOv').hidden = !p;
-    if (p) { try { speechSynthesis.cancel(); } catch (e) {} }
+    if (p) stopVoice();
   }
 
   /* ---------- items ---------- */
@@ -553,7 +565,7 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
     $('btnMute').setAttribute('aria-pressed', S.muted);
     $('btnMute').setAttribute('aria-label', S.muted ? 'Nyalakan suara' : 'Matikan suara');
     $('muteOn').style.display = S.muted ? 'none' : ''; $('muteOff').style.display = S.muted ? '' : 'none';
-    if (S.muted) { try { speechSynthesis.cancel(); } catch (e) {} }
+    if (S.muted) stopVoice();
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && S.running && !S.paused) setPaused(true); });
   addEventListener('resize', measure);
