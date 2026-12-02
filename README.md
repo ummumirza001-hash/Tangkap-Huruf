@@ -14,11 +14,12 @@ Game edukasi untuk anak PAUD/TK agar mengenal 29 huruf hijaiyah sambil bermain.
 - Umpan balik ramah anak: "Masya Allah, hebat!" saat benar, dan petunjuk huruf saat salah.
 - Mode **Huruf Mirip** melatih membedakan huruf yang hanya beda titik (ب ت ث, ج ح خ, dst.).
 - Tombol jeda, dengarkan ulang, dan matikan suara.
-- Pengucapan huruf memakai suara bawaan perangkat (text-to-speech).
+- Setiap huruf diucapkan dengan rekaman suara guru (folder `audio/`).
 
 ## Teknis
-Satu file `index.html` (HTML, CSS, JavaScript) tanpa instalasi apa pun. Buka langsung di browser atau lewat GitHub Pages.
+Satu file `index.html` (HTML, CSS, JavaScript), ditambah `logo.png` dan rekaman di folder `audio/`. Tidak perlu instalasi apa pun. Buka langsung di browser atau lewat GitHub Pages.
 
 Bagian dari game **Mengenal Huruf Hijaiyah**: https://ummumirza001-hash.github.io/Mengenal-Hijaiyah/
+Game lain: **Buka Kartu** https://ummumirza001-hash.github.io/Buka-Kartu/
 
-Dibuat oleh Syafaatus Syarifah.
+Dibuat oleh Syafaatus Syarifah, PAUD KB TAUD SaQu Zidna Ilma.
