@@ -86,6 +86,8 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
 .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c94566; }
 .btn.alt { background: #ffffff; color: var(--ink); box-shadow: 0 6px 0 #c9c9e0; border: 2px solid #e2e2f0; }
 .btn.alt:active { box-shadow: 0 2px 0 #c9c9e0; }
+.logo-top { width: 96px; height: 96px; justify-self: center; border-radius: 20px; box-shadow: 0 4px 0 rgba(43, 42, 90, .14); }
+.logo-hud { width: 52px; height: 52px; border-radius: 12px; flex: none; box-shadow: 0 4px 0 rgba(43, 42, 90, .18); }
 .foot { font-size: .85rem; color: var(--ink-soft); margin: 0; }
 .note { font-size: .82rem; color: var(--ink-soft); margin: 0; }
 
@@ -115,6 +117,8 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
   .target { order: 3; width: 100%; justify-content: space-between; }
   .t-glyph { width: 54px; height: 54px; font-size: 2.2rem; }
   .icon-btn { width: 46px; height: 46px; }
+  .logo-hud { width: 46px; height: 46px; }
+  .logo-top { width: 80px; height: 80px; }
 }
 
 /* ---------- Items (balloons / stars) ---------- */
@@ -203,6 +207,7 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
       <button class="icon-btn" id="btnMute" aria-label="Matikan suara" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><g id="muteOn"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g id="muteOff" style="display:none"><path d="M16 9l6 6M22 9l-6 6"/></g></svg>
       </button>
+      <img class="logo-hud" src="logo.png" alt="Logo PAUD KB TAUD SaQu Zidna Ilma">
     </div>
   </header>
 
@@ -211,6 +216,7 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
   <!-- Start -->
   <section class="screen" id="startScreen">
     <div class="panel">
+      <img class="logo-top" src="logo.png" alt="Logo PAUD KB TAUD SaQu Zidna Ilma">
       <h1 class="title">Tangkap <em>Huruf</em><span class="ar" lang="ar">التقط الحروف</span></h1>
       <p class="lead">Dengarkan huruf yang disebut, lalu sentuh balon atau bintang yang berisi huruf itu.</p>
 
@@ -283,6 +289,7 @@ legend { font-family: var(--f-display); font-weight: 800; font-size: 1.05rem; pa
   <!-- End -->
   <section class="screen" id="endScreen" hidden>
     <div class="panel">
+      <img class="logo-top" src="logo.png" alt="Logo PAUD KB TAUD SaQu Zidna Ilma">
       <h1 class="title">Masya Allah,<br><em>kamu hebat!</em></h1>
       <p class="score" id="endScore">Kamu menangkap 25 huruf.</p>
       <p class="lead" id="endWrong"></p>
